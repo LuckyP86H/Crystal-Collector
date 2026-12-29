@@ -205,7 +205,10 @@ describe("POST /api/daily/:day/results", () => {
   });
 
   it("never stores a rejected run", async () => {
-    await post(today, { playerId: crypto.randomUUID(), moves: [0, 0, 0] });
+    // bustRoute ends mid-round on any board; a fixed route like [0, 0, 0]
+    // can accidentally win when 3 * values[0] === target (2026-12-29).
+    const response = await post(today, { playerId: crypto.randomUUID(), moves: bustRoute(today) });
+    expect(response.status).toBe(422);
     expect(await (await stats(today)).json()).toMatchObject({ players: 0 });
   });
 
